@@ -8,8 +8,9 @@ const KLJUC = 'dogodki-vajaA';   // ime zapisa v localStorage
 // Elementi strani (DOM), ki jih potrebujemo
 const obrazec = document.querySelector('#obrazec');
 const poljeNaziv = document.querySelector('#naziv');
+const poljeLokacija = document.querySelector('#lokacija');
 const poljeDatum = document.querySelector('#datum');
-const seznam = document.querySelector('.seznam');
+const seznam = document.querySelector('#seznam');
 const stevec = document.querySelector('#stevec');
 const prazno = document.querySelector('#prazno');
 
@@ -19,16 +20,21 @@ let dogodki = nalozi();
 // Prebere shranjene dogodke; če jih še ni, vrne prazen seznam.
 function nalozi() {
   const shranjeno = localStorage.getItem(KLJUC);
-  return shranjeno ? JSON.parse(shranjeno) : [];
+  if (!shranjeno) return [];
+  try {
+    return JSON.parse(shranjeno);
+  } catch {
+    return [];
+  }
 }
 
 // localStorage hrani samo besedilo, zato seznam pretvorimo v JSON.
 function shrani() {
-  localStorage.setItem(KLJUC, dogodki);
+  localStorage.setItem(KLJUC, JSON.stringify(dogodki));
 }
 
-function dodajDogodek(naziv, datum) {
-  const dogodek = { id: Date.now(), naziv, datum };
+function dodajDogodek(naziv, lokacija, datum) {
+  const dogodek = { id: Date.now(), naziv, lokacija, datum };
   dogodki.push(dogodek);
   shrani();
   return dogodek;
@@ -45,7 +51,7 @@ function lepDatum(iso) {
   return `${Number(dan)}. ${Number(mesec)}. ${leto}`;
 }
 
-// Iz stanja nariše seznam: urejen po datumu, najprej najzgodnejši.
+// Iz stanja nariše seznam: urejen po nazivu.
 function prikazi() {
   seznam.replaceChildren();
   const urejeni = [...dogodki].sort((a, b) => a.naziv.localeCompare(b.naziv));
@@ -54,7 +60,8 @@ function prikazi() {
     const vrstica = document.createElement('li');
 
     const besedilo = document.createElement('span');
-    besedilo.textContent = `${lepDatum(d.datum)} – ${d.naziv}`;   // textContent: vnos ostane besedilo
+    const lokacijaDel = d.lokacija ? ` (${d.lokacija})` : '';
+    besedilo.textContent = `${lepDatum(d.datum)} – ${d.naziv}${lokacijaDel}`;
 
     const gumb = document.createElement('button');
     gumb.type = 'button';
@@ -75,8 +82,8 @@ function prikazi() {
 
 // Dogodek → funkcija → sprememba DOM
 obrazec.addEventListener('submit', (e) => {
-  e.preventDefault();                       // brez tega bi brskalnik poslal obrazec in osvežil stran
-  dodajDogodek(poljeNaziv.value.trim(), poljeDatum.value);
+  e.preventDefault();
+  dodajDogodek(poljeNaziv.value.trim(), poljeLokacija.value.trim(), poljeDatum.value);
   obrazec.reset();
   poljeNaziv.focus();
   prikazi();
