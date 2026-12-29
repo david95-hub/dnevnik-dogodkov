@@ -54,7 +54,7 @@ function lepDatum(iso) {
 // Iz stanja nariše seznam: urejen po nazivu.
 function prikazi() {
   seznam.replaceChildren();
-  const urejeni = [...dogodki].sort((a, b) => a.naziv.localeCompare(b.naziv));
+  const urejeni = [...dogodki].sort((a, b) => a.naziv.localeCompare(b.datum));
 
   for (const d of urejeni) {
     const vrstica = document.createElement('li');
