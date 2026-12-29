@@ -93,3 +93,6 @@ li button {
 h1 {
   color: #000000;
 }
+
+h1 { color: #000000 !important; }
+.sonce-rumeno { color: #ca8a04 !important; font-weight: 600; }
